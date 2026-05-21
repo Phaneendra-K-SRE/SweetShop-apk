@@ -1,229 +1,195 @@
-# 🍬 Kwality Sweets — Shop Management System
+# 🍬 Kwality Sweets — Shop Management Application
 
-> A full-stack inventory, billing, and order management application for **Kwality Sweets** — a 30-year legacy sweet shop. Built with React, FastAPI, PostgreSQL, and Docker for production-grade deployment.
-
-![React](https://img.shields.io/badge/Frontend-React_19-61DAFB?logo=react)
-![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688?logo=fastapi)
-![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-4169E1?logo=postgresql)
-![Docker](https://img.shields.io/badge/DevOps-Docker-2496ED?logo=docker)
-![CI/CD](https://img.shields.io/badge/CI%2FCD-GitHub_Actions-2088FF?logo=githubactions)
+A full-stack inventory, billing, and order management web application for **Kwality Sweets** — a 30-year legacy sweet shop.
 
 ---
 
-## 📋 Features
+## Tech Stack
 
-| Module | Description |
-|--------|-------------|
-| **🔐 Owner Login** | Secure JWT authentication (single owner account) |
-| **📊 Dashboard** | Daily revenue, orders, cash vs UPI breakdown, category sales |
-| **🧾 Billing / POS** | Product grid, Telugu search, cart, payment modes (Cash/PhonePe/GPay/Paytm), receipt |
-| **📦 Inventory** | Track daily stock received from Kharkhana (factory) |
-| **📋 Orders** | Search, filter by date/payment, order detail view |
-| **🍬 Products** | Full catalog — 120+ items across 4 categories |
-| **📈 Reports** | Daily revenue, payment summary, top sellers |
-| **🎉 Function Orders** | Bulk/special orders for events (upcoming) |
-
-### Product Categories
-- **Sweets (మిఠాయి)** — Kalakand, Barfi, Laddu, Bengali sweets (56 items)
-- **Hots (హాట్స్)** — Pakodi, Mixture, Samosa, Chips (25 items)
-- **Bakery (బేకరి)** — Cakes, Biscuits, Buns, Bread (24 items)
-- **Home Foods (హోం ఫుడ్స్)** — Bobbatlu, Kajjikaya, Ariselu (19 items)
+| Layer | Technology | Version |
+|-------|-----------|---------|
+| Frontend | React + Vite | React 19, Vite 6 |
+| Backend | Python + FastAPI | Python 3.12, FastAPI 0.115 |
+| Database | PostgreSQL | 16+ |
+| Cache | Redis | 7+ |
+| Auth | JWT + bcrypt | — |
 
 ---
 
-## 🏗️ Architecture
+## Project Structure
 
 ```
-┌──────────────┐     ┌──────────────┐     ┌──────────────┐
-│   React App  │────▶│    Nginx     │────▶│   FastAPI    │
-│   (Vite)     │     │  (Reverse    │     │   Backend    │
-│              │     │   Proxy)     │     │              │
-└──────────────┘     └──────────────┘     └──────┬───────┘
-                                                 │
-                                          ┌──────┴───────┐
-                                          │              │
-                                     ┌────▼────┐   ┌────▼────┐
-                                     │PostgreSQL│   │  Redis  │
-                                     │   DB     │   │  Cache  │
-                                     └─────────┘   └─────────┘
+kwality-sweets/
+├── frontend/                 # React SPA
+│   ├── src/
+│   │   ├── App.jsx           # Main app with sidebar navigation
+│   │   ├── main.jsx          # Entry point
+│   │   ├── index.css         # Styles (dark theme)
+│   │   ├── data/products.js  # Product catalog (120+ items)
+│   │   ├── store/AppContext.jsx  # State management
+│   │   └── pages/            # 7 pages (Login, Dashboard, Billing, etc.)
+│   ├── index.html
+│   ├── vite.config.js
+│   └── package.json
+│
+├── backend/                  # FastAPI REST API
+│   ├── app/
+│   │   ├── main.py           # App entry point + route registration
+│   │   ├── config.py         # Settings (reads from env vars)
+│   │   ├── database.py       # PostgreSQL connection (SQLAlchemy)
+│   │   ├── auth.py           # JWT authentication
+│   │   ├── models/           # DB models (User, Product, Order, Inventory)
+│   │   └── routes/           # API endpoints
+│   ├── tests/test_api.py     # API tests
+│   └── requirements.txt      # Python dependencies
+│
+├── .env.example              # Required environment variables
+├── .gitignore
+├── LICENSE
+└── README.md                 # ← You are here
 ```
 
 ---
 
-## 🚀 Quick Start
+## How to Run Locally
 
 ### Prerequisites
-- Node.js 18+ and npm
-- Python 3.11+
-- Docker & Docker Compose (optional)
+- **Node.js** 18+ and npm
+- **Python** 3.11+
+- **PostgreSQL** 16+ (running locally or via Docker)
+- **Redis** 7+ (running locally or via Docker)
 
-### Option 1: Run with Docker (Recommended)
+### 1. Frontend
 
-```bash
-# Clone the repo
-git clone https://github.com/YOUR_USERNAME/kwality-sweets.git
-cd kwality-sweets
-
-# Start all services
-docker compose up --build
-
-# App is live at http://localhost:3000
-```
-
-### Option 2: Run Locally (Development)
-
-**Frontend:**
 ```bash
 cd frontend
 npm install
 npm run dev
-# → http://localhost:5173
 ```
 
-**Backend:**
+- **Dev server:** `http://localhost:5173`
+- **Build command:** `npm run build` (outputs to `frontend/dist/`)
+- **Build output:** Static HTML/CSS/JS files — can be served by any web server (Nginx, Apache, S3, etc.)
+
+### 2. Backend
+
 ```bash
 cd backend
 python -m venv .venv
-source .venv/bin/activate  # Windows: .venv\Scripts\activate
+
+# Activate virtual environment
+# Linux/Mac:
+source .venv/bin/activate
+# Windows:
+.venv\Scripts\activate
+
 pip install -r requirements.txt
-uvicorn app.main:app --reload
-# → http://localhost:8000
-# → API docs: http://localhost:8000/docs
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+- **API server:** `http://localhost:8000`
+- **Swagger docs:** `http://localhost:8000/docs`
+- **ReDoc:** `http://localhost:8000/redoc`
+- **Start command (production):** `uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 4`
+
+### 3. Run Tests
+
+```bash
+cd backend
+pytest tests/ -v
 ```
 
 ---
 
-## 🔐 Login Credentials
+## Environment Variables
+
+The backend reads configuration from environment variables. Copy `.env.example` to `.env` and update:
+
+| Variable | Description | Default | Required |
+|----------|-------------|---------|----------|
+| `DATABASE_URL` | PostgreSQL connection string | `postgresql://kwality:sweetpass@localhost:5432/kwality_sweets` | ✅ |
+| `SECRET_KEY` | JWT signing secret (use a long random string) | `change-this-...` | ✅ |
+| `ADMIN_USERNAME` | Owner login username | `admin` | ✅ |
+| `ADMIN_PASSWORD` | Owner login password | `kwality2024` | ✅ |
+| `REDIS_URL` | Redis connection string | `redis://localhost:6379` | ✅ |
+| `CORS_ORIGINS` | Allowed frontend origins (JSON array) | `["http://localhost:5173"]` | ⚠️ |
+
+---
+
+## Ports & Endpoints
+
+| Service | Port | Protocol |
+|---------|------|----------|
+| Frontend (dev) | 5173 | HTTP |
+| Backend API | 8000 | HTTP |
+| PostgreSQL | 5432 | TCP |
+| Redis | 6379 | TCP |
+
+### API Endpoints
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| `GET` | `/api/health` | ❌ | Health check (for monitoring/readiness probes) |
+| `POST` | `/api/auth/login` | ❌ | Login → returns JWT token |
+| `GET` | `/api/products/` | ✅ | List products (filter by `?category=` or `?search=`) |
+| `GET` | `/api/products/{id}` | ✅ | Get single product |
+| `POST` | `/api/orders/` | ✅ | Create new order |
+| `GET` | `/api/orders/` | ✅ | List orders (filter by `?order_date=` `?payment_method=`) |
+| `GET` | `/api/orders/daily-summary` | ✅ | Daily revenue summary |
+| `POST` | `/api/inventory/` | ✅ | Record stock received |
+| `GET` | `/api/inventory/` | ✅ | List inventory receipts |
+
+### Health Check
+
+```bash
+curl http://localhost:8000/api/health
+# Response: {"status": "healthy", "app": "Kwality Sweets API", "version": "1.0.0"}
+```
+
+---
+
+## Database
+
+The app uses **PostgreSQL**. Tables are auto-created on first startup via SQLAlchemy.
+
+### Tables
+- `users` — Owner authentication
+- `products` — 120+ sweet shop items (Sweets, Hots, Bakery, Home Foods)
+- `orders` — Sales transactions
+- `order_items` — Line items per order
+- `inventory_receipts` — Daily stock received from Kharkhana
+
+### Create Database Manually
+
+```sql
+CREATE USER kwality WITH PASSWORD 'sweetpass';
+CREATE DATABASE kwality_sweets OWNER kwality;
+```
+
+---
+
+## Login Credentials
 
 | Field | Value |
 |-------|-------|
 | Username | `admin` |
 | Password | `kwality2024` |
 
-> ⚠️ Change these in production! Backend uses JWT + bcrypt for real auth.
+> ⚠️ These are defaults. Change via `ADMIN_USERNAME` and `ADMIN_PASSWORD` env vars in production.
 
 ---
 
-## 📁 Project Structure
+## Architecture Notes (for DevOps)
 
-```
-kwality-sweets/
-├── frontend/                 # React + Vite
-│   ├── src/
-│   │   ├── App.jsx           # Main app with sidebar routing
-│   │   ├── main.jsx          # Entry point
-│   │   ├── index.css         # Design system (dark theme)
-│   │   ├── data/
-│   │   │   └── products.js   # 120+ items catalog with Telugu names
-│   │   ├── store/
-│   │   │   └── AppContext.jsx # Global state (Context + useReducer)
-│   │   └── pages/
-│   │       ├── LoginPage.jsx
-│   │       ├── Dashboard.jsx
-│   │       ├── BillingPage.jsx
-│   │       ├── InventoryPage.jsx
-│   │       ├── OrdersPage.jsx
-│   │       ├── ProductsPage.jsx
-│   │       └── ReportsPage.jsx
-│   ├── Dockerfile
-│   ├── nginx.conf
-│   └── package.json
-├── backend/                  # Python FastAPI
-│   ├── app/
-│   │   ├── main.py           # FastAPI app entry
-│   │   ├── config.py         # Settings & env vars
-│   │   ├── database.py       # PostgreSQL connection
-│   │   ├── auth.py           # JWT authentication
-│   │   ├── models/
-│   │   │   ├── user.py
-│   │   │   ├── product.py
-│   │   │   ├── order.py
-│   │   │   └── inventory.py
-│   │   └── routes/
-│   │       ├── auth_routes.py
-│   │       ├── product_routes.py
-│   │       ├── order_routes.py
-│   │       └── inventory_routes.py
-│   ├── tests/
-│   │   └── test_api.py
-│   ├── Dockerfile
-│   └── requirements.txt
-├── docker-compose.yml        # Full stack orchestration
-├── .github/
-│   └── workflows/
-│       └── ci.yml            # CI/CD pipeline
-├── .env.example              # Environment template
-└── README.md
-```
+- **Frontend** is a React SPA. After `npm run build`, it produces static files in `dist/`. These need to be served by a web server. All routes should fall back to `index.html` (SPA routing).
+- **Backend** is a stateless Python API. Can be horizontally scaled with multiple workers/replicas.
+- **Frontend calls backend** at `/api/*`. In production, set up a reverse proxy to route `/api/*` to the backend and serve frontend static files for everything else.
+- **Database migrations** are auto-applied on startup (tables created if they don't exist).
+- **No file uploads** — all data is in the database.
+- **Session-less** — uses JWT tokens. No sticky sessions needed for load balancing.
 
 ---
 
-## 🛠️ Tech Stack
+## License
 
-| Layer | Technology | Purpose |
-|-------|-----------|---------|
-| Frontend | React 19 + Vite | UI with modern dark theme |
-| Icons | Lucide React | Lightweight icon library |
-| State | Context + useReducer | Global state management |
-| Backend | Python FastAPI | REST API with auto Swagger docs |
-| Database | PostgreSQL | Relational data storage |
-| Cache | Redis | Sessions & rate limiting |
-| Auth | JWT + bcrypt | Secure token-based auth |
-| Proxy | Nginx | Reverse proxy & static serving |
-| Containers | Docker + Compose | Multi-service orchestration |
-| CI/CD | GitHub Actions | Automated test, build, deploy |
-
----
-
-## 🔧 Environment Variables
-
-Copy `.env.example` to `.env` and update:
-
-```env
-# Database
-DATABASE_URL=postgresql://kwality:sweetpass@db:5432/kwality_sweets
-
-# Auth
-SECRET_KEY=your-secret-key-change-in-production
-ADMIN_USERNAME=admin
-ADMIN_PASSWORD=kwality2024
-
-# Redis
-REDIS_URL=redis://redis:6379
-```
-
----
-
-## 📈 DevOps / SRE Learning Path
-
-This project is designed for practicing DevOps & SRE skills:
-
-- [x] **Containerization** — Docker + Docker Compose
-- [x] **CI/CD** — GitHub Actions pipeline
-- [ ] **Kubernetes** — Deploy on Minikube / EKS
-- [ ] **Monitoring** — Prometheus + Grafana dashboards
-- [ ] **Infrastructure as Code** — Terraform for AWS
-- [ ] **Logging** — ELK Stack / Loki
-- [ ] **Secrets Management** — HashiCorp Vault
-
----
-
-## 🤝 Contributing
-
-1. Fork the repo
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
----
-
-## 📄 License
-
-This project is licensed under the MIT License — see the [LICENSE](LICENSE) file.
-
----
-
-<p align="center">
-  Made with ❤️ for <strong>Kwality Sweets</strong> — 30 years of sweetness 🍬
-</p>
+MIT License — see [LICENSE](LICENSE)
