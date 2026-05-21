@@ -26,13 +26,28 @@ def create_access_token(data: dict) -> str:
     return jwt.encode(to_encode, settings.SECRET_KEY, algorithm="HS256")
 
 
-def get_current_user(token: str = Depends(oauth2_scheme)) -> dict:
-    """Dependency to validate JWT token and return current user."""
+async def get_current_user(token: str = Depends(oauth2_scheme)) -> dict:
+    """
+    Dependency to validate JWT token and return current user.
+
+    REDIS FEATURE: Checks if token is blacklisted (user logged out).
+    """
+    from app.redis_client import is_token_blacklisted
+
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Invalid authentication credentials",
         headers={"WWW-Authenticate": "Bearer"},
     )
+
+    # Check if token was revoked via logout
+    try:
+        if await is_token_blacklisted(token):
+            raise credentials_exception
+    except (ConnectionError, Exception):
+        # If Redis is down, skip blacklist check (fail-open)
+        pass
+
     try:
         payload = jwt.decode(token, settings.SECRET_KEY, algorithms=["HS256"])
         username: str = payload.get("sub")
@@ -41,3 +56,4 @@ def get_current_user(token: str = Depends(oauth2_scheme)) -> dict:
         return {"username": username}
     except JWTError:
         raise credentials_exception
+
